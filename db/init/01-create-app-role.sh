@@ -1,0 +1,27 @@
+#!/bin/bash
+set -e
+
+: "${HEALTH_APP_PASSWORD:?HEALTH_APP_PASSWORD is required}"
+
+psql -v ON_ERROR_STOP=1 \
+    --username "$POSTGRES_USER" \
+    --dbname "$POSTGRES_DB" \
+    --set=app_password="$HEALTH_APP_PASSWORD" <<'SQL'
+
+CREATE ROLE health_app LOGIN PASSWORD :'app_password';
+
+GRANT USAGE ON SCHEMA public TO health_app;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON ALL TABLES IN SCHEMA public TO health_app;
+
+GRANT USAGE, SELECT, UPDATE
+ON ALL SEQUENCES IN SCHEMA public TO health_app;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE health_migrator IN SCHEMA public
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO health_app;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE health_migrator IN SCHEMA public
+GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO health_app;
+
+SQL

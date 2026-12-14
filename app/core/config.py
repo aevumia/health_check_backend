@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = Field(min_length=1)
+    migration_database_url: str | None = None
 
     # JWT
     secret_key: str = Field(min_length=32)

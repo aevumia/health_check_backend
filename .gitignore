@@ -35,3 +35,12 @@ Thumbs.db
 # Test coverage
 .coverage
 htmlcov/
+
+# Production secrets
+.env.production
+
+# Database backups and local database data
+*.dump
+*.sql
+*.bak
+db/data/
